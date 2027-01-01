@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بطاقة الطالب</title>
+<meta name="theme-color" content="#e9b44a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بطاقة الطالب">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* صفحة التثبيت لـ«بطاقة الطالب» — منار الفكر.
+   تحمل الأيقونة والاسم، ويُفتح موقع Apps Script داخلها كما هو.
+   الرابط: ?a=رقم نشر الموقع (أو رابطه)، ومعه u= رابط المشرف الخاص، أو n= و k= رمز الطالب.
+   في الآيفون لا نضع ملف manifest: فيحفظ الآيفون الرابط كما هو بمعطياته عند «إضافة إلى الشاشة الرئيسية».
+   وفي أندرويد يُحفظ في ذاكرة المتصفح، فيفتح التطبيق المثبَّت الموقعَ نفسه. */
+var KIND = 's';
+var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (!IOS) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
+</script>
+<style>
+:root{--ink:#33383b;--gold:#efbd55;--bg:#f2c35f;--fg:#33383b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.fix{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;margin-top:6px}
+.fix input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #fff3;background:#0002;color:inherit;font:inherit;font-size:14px;direction:ltr;text-align:left}
+.fix button{padding:12px;border:0;border-radius:12px;background:var(--gold);color:#33383b;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.fix small{opacity:.75;font-size:12.5px;line-height:1.8}
+html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--fg)}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .3s}
+#f.on{opacity:1}
+.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 18px #0004}
+.splash b{font-size:20px}.splash p{margin:0;max-width:340px;line-height:1.9;font-size:14.5px;opacity:.85}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:d 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{from{opacity:.25}to{opacity:1}}
+/* لوحة التثبيت */
+.sh{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.pn{background:#fff;color:var(--ink);width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s}
+@keyframes up{from{transform:translateY(40px)}}
+@media (min-width:560px){.sh{align-items:center}.pn{border-radius:22px}}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ph img{width:64px;height:64px;border-radius:15px;box-shadow:0 2px 8px #0003}
+.ph b{display:block;font-size:19px}.ph span{font-size:13px;color:#6b7275}
+.st{list-style:none;margin:0 0 16px;padding:0;counter-reset:s}
+.st li{counter-increment:s;display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f1;font-size:15px;line-height:1.7}
+.st li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#fdf3dc;color:#b8871f;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.st svg{flex:none;width:26px;height:26px;color:#0a7aff}
+.note{font-size:12.5px;color:#6b7275;background:#f3f5f6;border-radius:10px;padding:8px 12px;margin:0 0 14px;line-height:1.8}
+.bt{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.bt.go{background:var(--gold);color:var(--ink);margin-bottom:8px}
+.bt.no{background:#f3f5f6;color:#6b7275;font-weight:500}
+</style>
+</head>
+<body>
+<div class="splash" id="sp">
+  <img src="icon-192.png" alt="">
+  <b>بطاقة الطالب</b>
+  <div class="dots" id="dots"><i></i><i></i><i></i></div>
+  <p id="msg" hidden></p>
+  <div class="fix" id="fix" hidden>
+    <input id="fixIn" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <button id="fixGo">فتح الموقع</button>
+    <small>الصق رابط الموقع كما تفتحه عادة (رابط Google)، مرة واحدة فقط، فيحفظه التطبيق.</small>
+  </div>
+</div>
+<script>
+(function () {
+  var NAME = 'بطاقة الطالب', KEY = 'manar-app-' + KIND;
+  var q = new URLSearchParams(location.search);
+  var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var cfg = {};
+  // الإعداد يُحفظ في مكانين (ذاكرة الصفحة وملف تعريف)، فإن مُسح أحدهما بقي الآخر
+  var keep = function (c) {
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+    try { document.cookie = KEY + '=' + encodeURIComponent(JSON.stringify(c)) + ';max-age=315360000;path=/;SameSite=Lax;Secure'; } catch (e) {}
+  };
+  try { cfg = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  if (!cfg.a) { try { var ck = document.cookie.split('; ').filter(function (x) { return x.indexOf(KEY + '=') === 0; })[0];
+    if (ck) { cfg = JSON.parse(decodeURIComponent(ck.slice(KEY.length + 1))) || {}; if (cfg.a) keep(cfg); } } catch (e) {} }
+  // رابط جديد يغيّر الموقع الذي يفتحه التطبيق: لا يُقبل بصمت، فلا يستطيع أحدٌ أن يرسل رابطاً يوجّه التطبيق إلى موقع مزيّف
+  if (q.get('a')) {
+    var na = q.get('a');
+    if (!cfg.a || cfg.a === na || confirm('هذا الرابط يغيّر الموقع الذي يفتحه التطبيق.\nلا توافق إلا إذا أعطاك إياه المدرّس أو المدير.\n\nهل تتابع؟')) {
+      cfg = { a: na, u: q.get('u') || '', n: q.get('n') || '', k: q.get('k') || '' };
+      keep(cfg);
+    }
+  }
+  var wantSheet = q.get('i') === '1' && !STANDALONE;
+  // «i» للمرة الأولى وحدها: يُحذف من الرابط، فلا يُحفظ معه في الشاشة الرئيسية
+  if (q.has('i')) { q.delete('i'); try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {} }
+
+  // رابط الموقع: رقم النشر وحده، أو رابط كامل من script.google.com فقط
+  var a = String(cfg.a || ''), url = '';
+  if (/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/exec$/.test(a)) url = a;
+  else if (/^[\w-]{20,}$/.test(a)) url = 'https://script.google.com/macros/s/' + a + '/exec';
+  var sp = document.getElementById('sp'), msg = document.getElementById('msg');
+  if (!url) {
+    document.getElementById('dots').hidden = true; msg.hidden = false;
+    msg.textContent = 'لم يُعرف رابط الموقع بعد. افتح هذه الصفحة من زر «📲 تنزيل الموقع» داخل الموقع، أو الصق رابط الموقع هنا:';
+    var fix = document.getElementById('fix'), fin = document.getElementById('fixIn'); fix.hidden = false;
+    document.getElementById('fixGo').onclick = function () {
+      var t = String(fin.value || '').trim(), c = null;
+      try { var U = new URL(t), P = U.searchParams, m = U.pathname.match(/\/macros\/s\/([\w-]+)\//);
+        if (/script\.google\.com$/.test(U.hostname) && m) c = { a: m[1], u: P.get('u') || '', n: P.get('n') || '', k: P.get('k') || '' };
+        else if (P.get('a')) c = { a: P.get('a'), u: P.get('u') || '', n: P.get('n') || '', k: P.get('k') || '' };
+      } catch (e) {}
+      if (!c) { fin.style.borderColor = '#e66'; fin.focus(); return; }
+      keep(c); location.replace(location.pathname);
+    };
+    return;
+  }
+  var p = new URLSearchParams();
+  if (KIND === 'm' && cfg.u) p.set('u', cfg.u);
+  if (KIND === 's' && cfg.n && cfg.k) { p.set('n', cfg.n); p.set('k', cfg.k); }
+  var f = document.createElement('iframe');
+  f.id = 'f'; f.title = NAME; f.allow = 'clipboard-write; fullscreen';
+  f.src = url + (p.toString() ? (url.indexOf('?') < 0 ? '?' : '&') + p : '');
+  f.onload = function () { f.className = 'on'; setTimeout(function () { sp.hidden = true; }, 300); };
+  document.body.appendChild(f);
+
+  // الحديث مع الموقع داخل الإطار: يسأل «هل أنا داخل صفحة التثبيت؟»، ويطلب لوحة التثبيت
+  var bip = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; render(); });
+  window.addEventListener('appinstalled', function () { bip = null; close(); });
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*(google\.com|googleusercontent\.com)$/.test(e.origin)) return;
+    var d = e.data || {};
+    if (d.manar === 'hello' && e.source) e.source.postMessage({ manar: 'wrap', installed: STANDALONE }, e.origin);
+    if (d.manar === 'install') open();
+  });
+
+  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  var ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  var MENU = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var sh = null;
+  function open() { if (STANDALONE) return; if (!sh) { sh = document.createElement('div'); sh.className = 'sh'; document.body.appendChild(sh);
+      sh.addEventListener('click', function (e) { if (e.target === sh) close(); }); } render(); }
+  function close() { if (sh) { sh.remove(); sh = null; } }
+  function render() {
+    if (!sh) return;
+    var body;
+    if (bip) body = '<p class="note">يُضاف «' + NAME + '» إلى شاشة جوالك بأيقونة التحفيظ، ويُفتح كالتطبيق.</p>'
+      + '<button class="bt go" id="go">ثبّت الآن</button>';
+    else if (IOS) body = '<ol class="st">'
+      + '<li>' + SHARE + '<span>اضغط زر <b>المشاركة</b> في شريط Safari (أسفل الشاشة، أو أعلاها في الآيباد).</span></li>'
+      + '<li>' + ADD + '<span>انزل في القائمة واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></li>'
+      + '<li><span>اضغط <b>«إضافة»</b> في الأعلى. تظهر الأيقونة على شاشتك باسم «' + NAME + '».</span></li></ol>'
+      + '<p class="note">إن فتحتَ الرابط من داخل واتساب أو غيره، فافتحه في Safari أولاً.</p>';
+    else body = '<ol class="st">'
+      + '<li>' + MENU + '<span>اضغط زر <b>القائمة ⋮</b> في أعلى المتصفح.</span></li>'
+      + '<li>' + ADD + '<span>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></li>'
+      + '<li><span>اضغط <b>«تثبيت»</b> أو <b>«إضافة»</b>. تظهر الأيقونة على شاشتك باسم «' + NAME + '».</span></li></ol>'
+      + '<p class="note">الأفضل أن تفتح الرابط في متصفح Chrome.</p>';
+    sh.innerHTML = '<div class="pn" role="dialog" aria-label="تنزيل الموقع"><div class="ph"><img src="icon-192.png" alt=""><div><b>تنزيل «' + NAME + '»</b><span>منار الفكر — متابعة التحفيظ</span></div></div>'
+      + body + '<button class="bt no" id="no">لاحقاً</button></div>';
+    sh.querySelector('#no').onclick = close;
+    var go = sh.querySelector('#go');
+    if (go) go.onclick = function () { var e = bip; if (!e) return; e.prompt(); e.userChoice.then(function (c) { if (c && c.outcome === 'accepted') close(); bip = null; render(); }); };
+  }
+  if (wantSheet) setTimeout(open, 600);
+})();
+</script>
+</body>
+</html>
